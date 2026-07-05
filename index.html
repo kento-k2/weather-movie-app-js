@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroCinema - Weather & Movie Hub</title>
+  <meta name="description" content="A premium dual-utility web application featuring real-time weather tracking and interactive movie database searching. Built with HTML5, CSS3, and ES6+ JavaScript.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- BACKGROUND GLOW EFFECTS -->
+  <div class="glow-orb glow-orb-1" id="dynamic-glow-1"></div>
+  <div class="glow-orb glow-orb-2" id="dynamic-glow-2"></div>
+
+  <!-- NAVIGATION BAR -->
+  <header class="app-header">
+    <div class="header-logo">
+      <i class="fa-solid fa-wand-magic-sparkles logo-icon animate-pulse"></i>
+      <h1>AeroCinema</h1>
+    </div>
+    
+    <nav class="header-nav">
+      <button class="nav-tab active" id="tab-btn-weather" data-tab="weather-view" aria-label="Open Weather Dashboard">
+        <i class="fa-solid fa-cloud-sun"></i>
+        <span>Weather Dashboard</span>
+      </button>
+      <button class="nav-tab" id="tab-btn-movie" data-tab="movie-view" aria-label="Open Movie Explorer">
+        <i class="fa-solid fa-film"></i>
+        <span>Movie Explorer</span>
+      </button>
+    </nav>
+    
+    <div class="header-actions">
+      <button class="icon-btn" id="settings-btn" title="API Settings" aria-label="Open API Settings">
+        <i class="fa-solid fa-cog"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="app-main">
+
+    <!-- 1. WEATHER VIEW -->
+    <section id="weather-view" class="view-section active-view" aria-label="Weather Dashboard Section">
+      <div class="search-section">
+        <form class="search-form" id="weather-search-form">
+          <div class="input-wrapper">
+            <i class="fa-solid fa-magnifying-glass input-icon"></i>
+            <input type="text" id="weather-search-input" placeholder="Search for cities (e.g. Paris, Tokyo, Mumbai)..." required autocomplete="off">
+            <button type="button" class="geo-btn" id="weather-geo-btn" title="Use current location">
+              <i class="fa-solid fa-location-crosshairs"></i>
+            </button>
+          </div>
+          <button type="submit" class="btn-primary">
+            <span>Search</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+        
+        <div class="unit-toggle-wrapper">
+          <span class="unit-label">Units:</span>
+          <div class="unit-switch" id="temp-unit-toggle">
+            <button class="unit-btn active" data-unit="C">°C</button>
+            <button class="unit-btn" data-unit="F">°F</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ERROR ALERTS -->
+      <div class="error-container hidden" id="weather-error">
+        <i class="fa-solid fa-circle-exclamation error-icon"></i>
+        <div class="error-details">
+          <h4 class="error-title">City Not Found</h4>
+          <p class="error-message">We couldn't find weather data for that location. Please check the spelling or try another city.</p>
+        </div>
+      </div>
+
+      <!-- WEATHER CONTENT LOADERS (SKELETONS) -->
+      <div class="weather-skeleton hidden" id="weather-loading-skeleton">
+        <div class="skeleton-card current-weather-skeleton">
+          <div class="sk-line long"></div>
+          <div class="sk-circle"></div>
+          <div class="sk-line medium"></div>
+          <div class="sk-line short"></div>
+        </div>
+        <div class="skeleton-grid">
+          <div class="skeleton-card detail-sk"></div>
+          <div class="skeleton-card detail-sk"></div>
+          <div class="skeleton-card detail-sk"></div>
+          <div class="skeleton-card detail-sk"></div>
+        </div>
+        <div class="skeleton-card forecast-sk">
+          <div class="sk-line medium"></div>
+          <div class="sk-forecast-row">
+            <div class="sk-item"></div>
+            <div class="sk-item"></div>
+            <div class="sk-item"></div>
+            <div class="sk-item"></div>
+            <div class="sk-item"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEATHER DISPLAY AREA -->
+      <div class="weather-content" id="weather-content-area">
+        <div class="weather-grid">
+          
+          <!-- Current Weather Card -->
+          <div class="glass-card current-weather-card">
+            <div class="card-header">
+              <div class="location-info">
+                <h2 id="w-city-name">London</h2>
+                <span id="w-country-code">GB</span>
+                <p id="w-date-time">Sunday, July 5, 2026</p>
+              </div>
+              <div class="weather-badge" id="w-day-night">
+                <i class="fa-solid fa-sun"></i>
+                <span id="w-day-night-text">Day</span>
+              </div>
+            </div>
+            
+            <div class="card-body">
+              <div class="temp-display">
+                <span class="temp-num" id="w-temp">18</span>
+                <span class="temp-unit" id="w-temp-symbol">°C</span>
+              </div>
+              <div class="condition-display">
+                <div class="condition-icon-wrapper" id="w-icon-wrapper">
+                  <i class="fa-solid fa-cloud-sun weather-icon-large" id="w-icon"></i>
+                </div>
+                <div class="condition-text-wrapper">
+                  <p id="w-condition">Partly Cloudy</p>
+                  <p class="feels-like">Feels like <span id="w-feels-like">17</span>°</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weather Details Panel -->
+          <div class="weather-details-panel">
+            <div class="glass-card detail-card">
+              <div class="detail-icon-wrapper humidity">
+                <i class="fa-solid fa-droplet"></i>
+              </div>
+              <div class="detail-info">
+                <span class="detail-label">Humidity</span>
+                <span class="detail-value" id="w-humidity">64%</span>
+              </div>
+            </div>
+            
+            <div class="glass-card detail-card">
+              <div class="detail-icon-wrapper wind">
+                <i class="fa-solid fa-wind"></i>
+              </div>
+              <div class="detail-info">
+                <span class="detail-label">Wind Speed</span>
+                <span class="detail-value" id="w-wind">12 km/h</span>
+              </div>
+            </div>
+            
+            <div class="glass-card detail-card">
+              <div class="detail-icon-wrapper pressure">
+                <i class="fa-solid fa-gauge-high"></i>
+              </div>
+              <div class="detail-info">
+                <span class="detail-label">Air Pressure</span>
+                <span class="detail-value" id="w-pressure">1013 hPa</span>
+              </div>
+            </div>
+            
+            <div class="glass-card detail-card">
+              <div class="detail-icon-wrapper cloud">
+                <i class="fa-solid fa-cloud"></i>
+              </div>
+              <div class="detail-info">
+                <span class="detail-label">Cloud Cover</span>
+                <span class="detail-value" id="w-cloud">40%</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 5-Day Forecast Section -->
+        <div class="glass-card forecast-section" style="margin-top: 24px;">
+          <h3 class="section-title"><i class="fa-solid fa-calendar-days text-primary"></i> 5-Day Forecast</h3>
+          <div class="forecast-grid" id="w-forecast-container">
+            <!-- Forecast items populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MOVIE EXPLORER VIEW -->
+    <section id="movie-view" class="view-section" aria-label="Movie Explorer Section">
+      <div class="search-section flex-column">
+        <form class="search-form" id="movie-search-form">
+          <div class="input-wrapper">
+            <i class="fa-solid fa-magnifying-glass input-icon"></i>
+            <input type="text" id="movie-search-input" placeholder="Search for movies or shows (e.g. Inception, Stranger Things)..." required autocomplete="off">
+          </div>
+          <button type="submit" class="btn-primary">
+            <span>Search</span>
+            <i class="fa-solid fa-film"></i>
+          </button>
+        </form>
+        
+        <!-- Filters and Sorting Options -->
+        <div class="filters-bar">
+          <div class="filter-group">
+            <label for="movie-filter-type">Type:</label>
+            <select id="movie-filter-type" class="filter-select">
+              <option value="">All Formats</option>
+              <option value="movie">Movies</option>
+              <option value="series">TV Shows</option>
+              <option value="episode">Episodes</option>
+            </select>
+          </div>
+          
+          <div class="filter-group">
+            <label for="movie-sort-select">Sort By:</label>
+            <select id="movie-sort-select" class="filter-select">
+              <option value="default">Default Relevance</option>
+              <option value="year-desc">Year: Newest First</option>
+              <option value="year-asc">Year: Oldest First</option>
+              <option value="title-asc">Title: A - Z</option>
+              <option value="title-desc">Title: Z - A</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ERROR ALERTS -->
+      <div class="error-container hidden" id="movie-error">
+        <i class="fa-solid fa-circle-exclamation error-icon"></i>
+        <div class="error-details">
+          <h4 class="error-title">No Movies Found</h4>
+          <p class="error-message">No results found for that search query. Try another keyword or adjust filters.</p>
+        </div>
+      </div>
+
+      <!-- MOVIE GRID AREA -->
+      <div class="movies-grid-container">
+        <!-- Loader Skeleton -->
+        <div class="movie-cards-grid hidden" id="movie-loading-skeleton">
+          <!-- Create 8 repeating skeleton cards -->
+          <div class="skeleton-card movie-card-sk">
+            <div class="sk-img"></div>
+            <div class="sk-line medium"></div>
+            <div class="sk-line short"></div>
+          </div>
+          <div class="skeleton-card movie-card-sk">
+            <div class="sk-img"></div>
+            <div class="sk-line medium"></div>
+            <div class="sk-line short"></div>
+          </div>
+          <div class="skeleton-card movie-card-sk">
+            <div class="sk-img"></div>
+            <div class="sk-line medium"></div>
+            <div class="sk-line short"></div>
+          </div>
+          <div class="skeleton-card movie-card-sk">
+            <div class="sk-img"></div>
+            <div class="sk-line medium"></div>
+            <div class="sk-line short"></div>
+          </div>
+        </div>
+
+        <!-- Rendered Movie Cards -->
+        <div class="movie-cards-grid" id="movie-cards-container">
+          <!-- Movie cards loaded dynamically -->
+          <div class="initial-prompt-card">
+            <i class="fa-solid fa-clapperboard clapper-prompt"></i>
+            <h3>Discover Cinema & Shows</h3>
+            <p>Type a title in the search box above to explore details, posters, ratings, and release facts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOVIE DETAIL POPUP MODAL -->
+  <div class="modal-overlay" id="movie-detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-content glass-card movie-detail-modal-content">
+      <button class="modal-close-btn" id="movie-modal-close" aria-label="Close details">
+        <i class="fa-solid fa-times"></i>
+      </button>
+      
+      <div class="modal-body" id="movie-modal-body">
+        <!-- Rendered movie info will load here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- API SETTINGS MODAL -->
+  <div class="modal-overlay" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-content glass-card settings-modal-content">
+      <div class="modal-header">
+        <h3 id="settings-modal-title"><i class="fa-solid fa-cog text-primary"></i> API Key Settings</h3>
+        <button class="modal-close-btn" id="settings-modal-close" aria-label="Close settings">
+          <i class="fa-solid fa-times"></i>
+        </button>
+      </div>
+      <form id="settings-form">
+        <div class="modal-body">
+          <p class="settings-desc">
+            This app uses the **OMDb API** to search movies. We have pre-configured a public developer key for quick testing. If it reaches its rate limit, you can generate your own free API key and configure it here.
+          </p>
+          <div class="form-group">
+            <label for="omdb-api-key-input">OMDb API Key</label>
+            <input type="text" id="omdb-api-key-input" placeholder="e.g. f6d7a123" autocomplete="off">
+            <span class="form-help">Don't have a key? Get one for free at <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">omdbapi.com</a>.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="settings-reset-key">Reset to Default</button>
+          <button type="submit" class="btn-primary">Save Config</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footnotes / Footer -->
+  <footer class="app-footer">
+    <p>&copy; 2026 AeroCinema. Developed as a Minor Project. Data fetched from Open-Meteo & OMDb APIs.</p>
+  </footer>
+
+  <!-- Core Scripts -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
